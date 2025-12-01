@@ -107,7 +107,7 @@
 \setlength{\cftsubsecnumwidth}{2.5em}
 \setlength{\cftsubsubsecnumwidth}{3em}
 
-% 自定义目录命令（与一级标题格式完全一致：黑体三号居中）
+% 自定义目录命令（与摘要标题格式完全一致：黑体三号居中）
 \makeatletter
 \renewcommand{\tableofcontents}{%
   \if@twocolumn
@@ -116,9 +116,9 @@
     \@restonecolfalse
   \fi
   \begin{center}
-    \heiti\sanhao\contentsname
+    {\heiti\sanhao\contentsname\par}
+    \vspace{3pt}
   \end{center}
-  \vspace{3pt}
   \@starttoc{toc}
   \if@restonecol\twocolumn\fi
 }
