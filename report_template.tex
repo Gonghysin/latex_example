@@ -18,6 +18,8 @@
 \usetikzlibrary{shapes,arrows,positioning,fit}
 \usepackage{listings}   % 代码高亮支持
 \usepackage{xcolor}      % 颜色支持
+\usepackage[colorlinks=true,linkcolor=black,anchorcolor=black,citecolor=black,urlcolor=black,bookmarks=true,bookmarksopen=true]{hyperref}  % PDF超链接支持
+\usepackage{bookmark}  % 改进的书签支持，需在hyperref之后加载
 
 % 代码样式设置
 \lstset{
@@ -64,6 +66,63 @@
 \newcommand{\xiaosi}{\fontsize{12pt}{\baselineskip}\selectfont}      % 小四
 \newcommand{\wuhao}{\fontsize{10.5pt}{\baselineskip}\selectfont}     % 五号
 \newcommand{\dawu}{\fontsize{20pt}{\baselineskip}\selectfont}        % 20pt大小
+
+% ========== 目录格式设置（必须在 \begin{document} 之前）==========
+% 确保目录标题为中文
+\renewcommand{\contentsname}{目录}
+
+% 目录标题样式（完全禁用 tocloft 默认标题，使用自定义居中格式）
+\renewcommand{\cfttoctitlefont}{}  % 清空默认标题字体
+\renewcommand{\cftaftertoctitle}{}  % 清空标题后内容
+\setlength{\cftbeforetoctitleskip}{0pt}  % 设置标题前间距
+\setlength{\cftaftertoctitleskip}{0pt}   % 设置标题后间距为0（因为手动插入）
+
+% 目录字体设置
+\renewcommand{\cftsecfont}{\fangsong\xiaosi}
+\renewcommand{\cftsubsecfont}{\fangsong\xiaosi}
+\renewcommand{\cftsubsubsecfont}{\fangsong\xiaosi}
+\renewcommand{\cftsecpagefont}{\fangsong\xiaosi}
+\renewcommand{\cftsubsecpagefont}{\fangsong\xiaosi}
+\renewcommand{\cftsubsubsecpagefont}{\fangsong\xiaosi}
+
+% 点线设置
+\renewcommand{\cftdot}{.}
+\renewcommand{\cftdotsep}{1.5}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% 目录间距设置
+\setlength{\cftbeforesecskip}{6pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+\setlength{\cftbeforesubsubsecskip}{3pt}
+
+% 目录缩进设置（从左边距开始计算，包括编号在内整体缩进）
+\setlength{\cftsecindent}{0em}        % 一级标题缩进为0（顶格）
+\setlength{\cftsubsecindent}{2em}     % 二级标题整体缩进2字符
+\setlength{\cftsubsubsecindent}{4em}  % 三级标题整体缩进4字符
+
+% 目录编号宽度设置
+\setlength{\cftsecnumwidth}{3em}
+\setlength{\cftsubsecnumwidth}{2.5em}
+\setlength{\cftsubsubsecnumwidth}{3em}
+
+% 自定义目录命令（与一级标题格式完全一致：黑体三号居中）
+\makeatletter
+\renewcommand{\tableofcontents}{%
+  \if@twocolumn
+    \@restonecoltrue\onecolumn
+  \else
+    \@restonecolfalse
+  \fi
+  \begin{center}
+    \heiti\sanhao\contentsname
+  \end{center}
+  \vspace{3pt}
+  \@starttoc{toc}
+  \if@restonecol\twocolumn\fi
+}
+\makeatother
 
 \begin{document}
 
@@ -113,69 +172,34 @@
 \pagenumbering{roman}  % 切换到罗马数字页码（I, II, III...）
 \setcounter{page}{1}    % 从I开始编号
 
-% 设置页眉页脚（目录页使用）
+% 设置页眉页脚（前置部分使用）
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[C]{华中科技大学光学与电子信息学院《信号与系统》工程设计问题设计报告}
 \fancyfoot[C]{\thepage}
 
-% 目录设置
-% 确保目录标题为中文
-\renewcommand{\contentsname}{目录}
-% 目录标题样式：与一级标题相同但无编号（黑体三号居中，目录整体居中需要自定义命令包裹 toc）
-\renewcommand{\cfttoctitlefont}{\heiti\sanhao}
-\renewcommand{\cftaftertoctitle}{\hfill}
-
-% 使目录标题居中显示
-\makeatletter
-\renewcommand{\tableofcontents}{%
-  \begin{center}
-    {\heiti\sanhao 目录\par}
-    \vspace{3pt}
-  \end{center}
-  \@starttoc{toc}
-}
-\makeatother
-
-% 目录格式设置
-\renewcommand{\cftsecfont}{\fangsong\xiaosi}      % 一级标题：仿宋小四
-\renewcommand{\cftsubsecfont}{\fangsong\xiaosi}   % 二级标题：仿宋小四
-\renewcommand{\cftsubsubsecfont}{\fangsong\xiaosi} % 三级标题：仿宋小四
-
-\renewcommand{\cftsecpagefont}{\fangsong\xiaosi}      % 一级标题页码字体
-\renewcommand{\cftsubsecpagefont}{\fangsong\xiaosi} % 二级标题页码字体
-\renewcommand{\cftsubsubsecpagefont}{\fangsong\xiaosi} % 三级标题页码字体
-
-% 启用所有级别的点线
-\renewcommand{\cftdot}{.}  % 点线样式
-\renewcommand{\cftdotsep}{1.5}  % 点线间距（点之间的间距）
-\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}  % 一级标题点线
-\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}  % 二级标题点线
-\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}  % 三级标题点线
-
-% 目录间距设置
-\setlength{\cftbeforesecskip}{6pt}      % 一级标题前间距
-\setlength{\cftbeforesubsecskip}{3pt}   % 二级标题前间距
-\setlength{\cftbeforesubsubsecskip}{3pt} % 三级标题前间距
-
-% 目录缩进设置
-\setlength{\cftsecindent}{0em}      % 一级标题缩进
-\setlength{\cftsubsecindent}{1.5em} % 二级标题缩进
-\setlength{\cftsubsubsecindent}{3em} % 三级标题缩进
-
-% 目录编号和点线宽度设置
-\setlength{\cftsecnumwidth}{2em}      % 一级标题编号宽度
-\setlength{\cftsubsecnumwidth}{2.5em} % 二级标题编号宽度
-\setlength{\cftsubsubsecnumwidth}{3em} % 三级标题编号宽度
-
-% 生成目录（居中显示）
+% 摘要（在目录之前）
 \begin{center}
-\begin{minipage}{12cm}  % 设置目录宽度
-\tableofcontents
-\end{minipage}
+{\heiti\sanhao 摘要\par}
+\vspace{3pt}
 \end{center}
+\addcontentsline{toc}{section}{摘要}  % 将摘要添加到目录
 
-% 目录后分页（第二部分结束：目录使用罗马数字）
+数字图像模糊是图像获取过程中的常见退化现象，严重影响图像质量及后续应用。本研究针对一类特定的线性时不变（LTI）单极点模糊系统，系统性地开展了参数辨识与图像复原的理论研究与工程实践。研究工作分为两个阶段：
+
+{\heiti 第一阶段：模糊系统参数辨识}。基于已知的输入输出样本，提出了``时域-频域-空域''三位一体的参数估计策略。时域方法采用全局最小二乘法，通过构建超定方程组并最小化均方误差，获得参数估计 $p=0.9800$；频域方法基于加权非线性拟合，通过分析输入输出信号的幅频与相频响应，估计 $p=0.9757$；空域方法基于边缘阶跃响应分析，通过检测模糊导致的边缘扩散程度，估计 $p=0.9678$。三种方法的结果具有高度一致性（变异系数$0.63\%$），有力验证了单极点模型假设的正确性。综合评估表明，时域方法在重构精度（PSNR=27.19dB，SSIM=0.9254）、计算效率（0.0325秒）及鲁棒性（变异系数趋近于0）方面均显著优于其他方法。
+
+{\heiti 第二阶段：逆系统设计与图像去模糊}。基于确定的参数 $p=0.9800$ 设计了单零点逆滤波器，推导了对应的差分方程并实现了模糊图像的高质量恢复。实验结果验证了所提方法的有效性，为线性时不变系统辨识与逆系统设计提供了完整的工程实践范例。
+
+{\heiti 关键词}：图像去模糊；系统辨识；最小二乘法；频域分析；逆滤波器
+
+% 摘要后分页
+\newpage
+
+% 生成目录（格式设置已在导言区完成）
+\tableofcontents
+
+% 目录后分页（第二部分结束：前置部分使用罗马数字）
 \newpage
 
 % 第三部分：正文及后续部分 - 使用阿拉伯数字页码，从1开始
@@ -223,12 +247,6 @@
     {}
 \titlespacing{\subsubsection}{0pt}{3pt}{3pt}
 
-% 摘要
-\section*{摘要}
-\addcontentsline{toc}{section}{摘要}  % 将摘要添加到目录
-
-（简述背景、任务一的参数估计过程及最优结果、任务二的去模糊设计及最终恢复效果。）
-
 \section{绪论}
 
 \subsection{研究背景与意义}
@@ -266,6 +284,10 @@ y[n] = p y[n-1] + (1-p) x[n]
 \subsubsection{任务分解：系统辨识与逆系统设计}
 
 基于上述数学模型，本研究面临两个紧密相关的核心任务。首要任务是{\heiti 系统辨识}，即在参数 $p$ 未知的情况下，利用给定的原始清晰图像样本 $x[n]$ 和对应的模糊图像样本 $y[n]$，通过数学优化方法反向估计出参数 $p$ 的精确值。这是一个典型的参数估计问题，要求算法具备良好的抗噪性和鲁棒性，以确保在数据存在潜在误差时仍能获得准确的系统模型。第二个任务是{\heiti 逆系统设计}，即在参数 $p$ 已知（或已估计）的前提下，设计一个去模糊系统 $H_{deblur}(z)$。根据系统理论，理想的去模糊系统应为模糊系统的逆系统，即 $H_{deblur}(z) = 1 / H_{blur}(z)$。该逆系统旨在消除由 $H_{blur}(z)$ 引入的幅频衰减和相频失真，从而从模糊观测值 $y[n]$ 中尽可能无损地恢复出原始信号 $x[n]$。然而，逆系统通常具有高通特性，极易放大高频噪声，因此在设计过程中还需综合考虑系统的稳定性、因果性以及对噪声的敏感度，以实现图像复原质量的最优化。
+
+\subsection{本报告的组织结构}
+
+本报告的组织结构如下：{\heiti 第一章}综述了图像去模糊的研究背景与意义，建立了图像退化的数学模型，明确了系统辨识与逆系统设计两大核心任务；{\heiti 第二章}聚焦于模糊系统参数辨识，提出了时域全局最小二乘法、频域非线性拟合和空域边缘分析三种独立方案，并通过多维评估指标体系（包括 RMSE、PSNR、SSIM、稳定性和计算效率）进行综合比较，最终确定最优参数 $p=0.9800$；{\heiti 第三章}基于已辨识参数设计逆滤波器，实现图像去模糊并评估恢复效果；{\heiti 第四章}总结全文，展望未来研究方向。
 
 \section{任务一：模糊系统参数辨识}
 
@@ -787,7 +809,63 @@ p_estimated = sum(valid_estimates .* weights) / sum(weights);
 
 为了从上述三种备选方案中遴选出最适合后续去模糊任务的系统参数 $p$，本节建立了一个涵盖重构精度、统计一致性、视觉质量及计算效率的多维评估体系。我们不仅关注各项指标的数值差异，更致力于通过深度分析揭示造成这些差异的理论根源，从而为最终的参数选择提供坚实的科学依据。
 
+\subsubsection{评估指标体系的数学定义}
+
+为了客观量化各方案的性能，本研究选取了三类评估指标，分别从像素级误差、视觉感知质量以及工程实用性角度进行全面评估。设原始图像为 $X \in \mathbb{R}^{M \times N}$，利用估计参数 $\hat{p}$ 重构的图像为 $\hat{X} \in \mathbb{R}^{M \times N}$，其中 $M$ 和 $N$ 分别为图像的行数和列数。
+
+{\heiti 1. 均方根误差（RMSE, Root Mean Square Error）}
+
+RMSE 衡量重构图像与原始图像之间的像素级欧式距离，定义为：
+
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{MN} \sum_{i=1}^{M} \sum_{j=1}^{N} (X_{ij} - \hat{X}_{ij})^2}
+\end{equation}
+
+{\heiti 物理意义}：RMSE 直接量化了重构误差的幅度，单位与像素值相同（如灰度图为0-255）。该指标对离群误差高度敏感，能够有效检测系统性偏差和大幅度失真。RMSE 越小，表明参数估计越精确，重构图像与原始图像越接近。
+
+{\heiti 2. 峰值信噪比（PSNR, Peak Signal-to-Noise Ratio）}
+
+PSNR 是图像质量评价中最广泛使用的客观指标，基于均方误差（MSE）定义，表示信号最大可能功率与噪声功率的比值：
+
+\begin{equation}
+\text{PSNR} = 10 \log_{10} \left( \frac{\text{MAX}^2}{\text{MSE}} \right) = 20 \log_{10} \left( \frac{\text{MAX}}{\text{RMSE}} \right) \quad (\text{单位：dB})
+\end{equation}
+
+其中，$\text{MAX}$ 为图像像素的最大可能值（8位灰度图为255），$\text{MSE} = \text{RMSE}^2$ 为均方误差。
+
+{\heiti 物理意义}：PSNR 以对数尺度衡量图像的信噪比，数值越大表明重构质量越高。通常认为 PSNR $>$ 30dB 为高质量重建，PSNR $<$ 20dB 表示存在明显失真。由于采用对数变换，PSNR 能够更直观地反映人眼对误差相对大小的感知特性。
+
+{\heiti 3. 结构相似性指数（SSIM, Structural Similarity Index）}
+
+SSIM 是一种感知质量度量，从亮度、对比度和结构三个维度综合评估图像相似性，更符合人类视觉系统的感知特性。对于图像中的局部窗口 $x$ 和 $\hat{x}$，SSIM 定义为：
+
+\begin{equation}
+\text{SSIM}(x, \hat{x}) = \frac{(2\mu_x \mu_{\hat{x}} + C_1)(2\sigma_{x\hat{x}} + C_2)}{(\mu_x^2 + \mu_{\hat{x}}^2 + C_1)(\sigma_x^2 + \sigma_{\hat{x}}^2 + C_2)}
+\end{equation}
+
+其中，$\mu_x$ 和 $\mu_{\hat{x}}$ 分别为两幅图像的均值（亮度），$\sigma_x$ 和 $\sigma_{\hat{x}}$ 为标准差（对比度），$\sigma_{x\hat{x}}$ 为协方差（结构相关性），$C_1$ 和 $C_2$ 为防止分母为零的小常数。全图 SSIM 取所有局部窗口的平均值。
+
+{\heiti 物理意义}：SSIM 取值范围为 $[-1, 1]$，完全相同时为1，完全不相关时为-1。与 PSNR 不同，SSIM 考虑了人眼对结构信息的敏感性，能够更准确地评估边缘、纹理等视觉重要特征的保持程度。在图像去模糊场景中，SSIM 能有效区分``模糊但结构保持''和``锐化但结构失真''两种情况。
+
+{\heiti 4. 算法稳定性（Robustness）}
+
+为了评估算法在不同图像行之间的一致性，本研究计算了逐行参数估计值的变异系数（Coefficient of Variation, CV）：
+
+\begin{equation}
+\text{CV} = \frac{\sigma_p}{\mu_p} \times 100\%
+\end{equation}
+
+其中，$\mu_p$ 为所有行估计的 $p$ 值的均值，$\sigma_p$ 为标准差。CV 越小，表明算法受噪声干扰越小，鲁棒性越强。
+
+{\heiti 5. 计算效率（Computational Efficiency）}
+
+记录算法在标准测试平台上的平均运行时间（秒），衡量算法的实时性与实用性。
+
+\subsubsection{参数一致性与偏差归因分析}
+
 首先，考察三种方法所得参数的一致性与偏差归因。实验结果显示，基于时域最小二乘法（方法一）、频域非线性拟合（方法二）和空域边缘分析（方法三）所估计出的参数值分别为 $0.9800$、$0.9757$ 和 $0.9678$。这三个基于完全不同物理原理的估计值表现出了高度的一致性，其变异系数仅为 $0.63\%$，有力地验证了单极点模型假设的正确性，排除了模型严重失配的可能性。然而，值得注意的是，方法三的估计值始终略低于方法一。这种系统性偏差可归因于实际图像中``非理想阶跃''的影响：方法三假设图像边缘是理想的阶跃信号，但实际边缘往往具有一定的过渡宽度。当模糊系统作用于一个本身就不够锐利的边缘时，其输出的衰减拖尾在视觉上会显得比理论值更短，从而导致算法误判系统的极点 $p$ 较小。相比之下，方法一利用全图数据进行全局回归，不受局部边缘形态的干扰，因此其结果在理论上更为准确。
+
+\subsubsection{定量指标分析与数学必然性}
 
 进而，通过定量指标分析重构质量的数学必然性。如图~\ref{fig:method_comparison} 所示，利用各方法估计的参数对原始图像进行重构后，方法一在所有指标上均占据绝对优势。其峰值信噪比（PSNR）达到 $27.19 \text{dB}$，分别比方法二和方法三高出 $0.25 \text{dB}$ 和 $1.24 \text{dB}$；结构相似性（SSIM）亦达到最高的 $0.9254$。这种优势并非巧合，而是数学原理的必然体现。PSNR 的计算基础是均方误差（MSE），而方法一采用的最小二乘法的目标函数正是最小化全局误差平方和。因此，在满足高斯白噪声假设的前提下，方法一所求得的 $\hat{p}$ 在定义上即为使 MSE 最小、PSNR 最大的最优解。反观方法二和方法三，它们分别在频域和空域局部寻找最优，虽然物理意义明确，但在最小化全图时域误差这一特定目标上，无法超越方法一的理论上限。
 
@@ -798,6 +876,8 @@ p_estimated = sum(valid_estimates .* weights) / sum(weights);
 \label{fig:method_comparison}
 \end{figure}
 
+\subsubsection{残差分布的结构性特征分析}
+
 此外，残差分布的结构性特征进一步佐证了上述推断。通过观察图~\ref{fig:reconstruction_comparison} 中的误差热力图，可以发现方法一的残差图整体呈现深黑色且分布均匀，无明显的纹理结构。这种``白化残差''现象表明模型已经成功提取了数据中所有的确定性结构信息，剩余的仅仅是无法被模型解释的随机噪声，标志着建模的成功。相反，方法三的残差图中能观察到清晰的建筑物轮廓等结构性纹理。这种``结构性残差''揭示了欠拟合现象：由于方法三估计的 $p$ 值偏小，重构出的模糊拖尾长度不足，导致真实图像中那些未被重构出来的长拖尾部分残留了下来，形成了与原图边缘一致的误差轮廓。这直观地证明了 $p=0.9678$ 偏离了真实值，未能完全复现系统的物理过程。
 
 \begin{figure}[htbp]
@@ -806,6 +886,8 @@ p_estimated = sum(valid_estimates .* weights) / sum(weights);
 \caption{三种方法重构图像及误差残差图对比}
 \label{fig:reconstruction_comparison}
 \end{figure}
+
+\subsubsection{工程维度的稳定性与效率评估}
 
 最后，结合图~\ref{fig:radar_chart} 的雷达图，从工程维度评估算法的稳定性与效率。在稳定性方面，方法一利用全图约 26 万个像素点构建超定方程组，得益于大数定律，随机噪声被有效抵消，其逐行估计的变异系数趋近于 $0.00\%$，表现出极强的鲁棒性。而方法三仅依赖稀疏的强边缘信息，受局部纹理噪声干扰严重，变异系数高达 $8.04\%$。在计算效率方面，方法一基于矩阵运算和闭式解，计算复杂度仅为 $O(N)$ 且无需迭代，平均耗时仅 $0.0325$ 秒，显著优于涉及 FFT 变换的方法二（$0.1851$ 秒）和涉及复杂边缘检测逻辑的方法三（$0.3047$ 秒）。
 
@@ -816,7 +898,9 @@ p_estimated = sum(valid_estimates .* weights) / sum(weights);
 \label{fig:radar_chart}
 \end{figure}
 
-综上所述，方案一（基于时域差分方程的全局最小二乘法）不仅在理论上保证了均方误差最小化，在实验中展现了最高的重构信噪比和结构相似性，更在工程上具备了最优的计算效率和抗噪稳定性。因此，本研究最终确定模糊系统的参数为 $p = 0.9800$，该参数将被作为核心基准，用于后续第二阶段的逆系统设计与图像去模糊任务。
+\subsubsection{最优方案的确定与结论}
+
+综上所述，方案一（基于时域差分方程的全局最小二乘法）不仅在理论上保证了均方误差最小化，在实验中展现了最高的重构信噪比和结构相似性，更在工程上具备了最优的计算效率和抗噪稳定性。因此，本研究最终确定模糊系统的参数为 $\boldsymbol{p = 0.9800}$，该参数将被作为核心基准，用于后续第二阶段的逆系统设计与图像去模糊任务。
 
 \section{任务二：图像去模糊逆系统设计}
 
