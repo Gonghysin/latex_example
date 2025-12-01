@@ -4,6 +4,7 @@
 \usepackage{ctex}
 \usepackage{geometry}
 \usepackage{graphicx}
+\usepackage{float}     % 图片位置控制
 \usepackage{fancyhdr}
 \usepackage{setspace}
 \usepackage{array}
@@ -13,6 +14,34 @@
 \usepackage{amsmath}   % 数学公式支持
 \usepackage{amsfonts}  % 数学字体支持
 \usepackage{zhnumber}   % 中文数字支持
+\usepackage{tikz}      % 绘图支持
+\usetikzlibrary{shapes,arrows,positioning,fit}
+\usepackage{listings}   % 代码高亮支持
+\usepackage{xcolor}      % 颜色支持
+
+% 代码样式设置
+\lstset{
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    rulecolor=\color{black},
+    tabsize=2,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)}
+}
 
 % 公式编号与章节关联（公式编号格式：章节号.公式号，如 1.1, 1.2, 2.1 等）
 \numberwithin{equation}{section}
@@ -232,7 +261,7 @@ y[n] - p y[n-1] = (1-p) x[n]
 y[n] = p y[n-1] + (1-p) x[n]
 \end{equation}
 
-该方程揭示了模糊图像中当前像素值不仅取决于当前的原始输入，还受到前一时刻输出值的加权影响，这种"记忆"效应正是造成图像边缘拖尾与模糊的数学本质。此外，系统的单位脉冲响应 $h_{blur}[n]$ 可通过对 $H_{blur}(z)$ 进行逆变换得到，即 $h_{blur}[n] = (1-p)p^n u[n]$，其中 $u[n]$ 为单位阶跃序列。这表明该模糊过程在时域上表现为原始信号与指数衰减序列的卷积。
+该方程揭示了模糊图像中当前像素值不仅取决于当前的原始输入，还受到前一时刻输出值的加权影响，这种``记忆''效应正是造成图像边缘拖尾与模糊的数学本质。此外，系统的单位脉冲响应 $h_{blur}[n]$ 可通过对 $H_{blur}(z)$ 进行逆变换得到，即 $h_{blur}[n] = (1-p)p^n u[n]$，其中 $u[n]$ 为单位阶跃序列。这表明该模糊过程在时域上表现为原始信号与指数衰减序列的卷积。
 
 \subsubsection{任务分解：系统辨识与逆系统设计}
 
@@ -242,21 +271,249 @@ y[n] = p y[n-1] + (1-p) x[n]
 
 \subsection{问题分析与设计思路}
 
-分析已知条件：输入（清晰图）与输出（模糊图）。
+参数辨识是图像去模糊任务的基础环节，其准确性直接决定了后续逆系统设计的有效性。本节将从系统辨识的理论框架出发，深入分析本任务的特点与挑战，并在此基础上提出多维交叉验证的设计策略。首先，我们将明确问题的已知条件，建立系统辨识的数学模型；其次，识别并分析求解过程中的核心难点；最后，提出``时域-频域-空域''三位一体的参数辨识方案，通过多种方法的独立估计与交叉验证，确保参数估计的鲁棒性与准确性。
 
-核心难点：如何从含有潜在噪声的数据中提取精确的模型参数。
+\subsubsection{已知条件与系统辨识模型}
 
-{\heiti 总体策略}：提出三种不同维度的解决方案（时域、频域、空域）进行交叉验证。
+本任务的核心目标是基于已知的输入输出数据，反演系统的内部参数。根据题目描述，我们拥有两组关键数据：作为系统激励信号的原始清晰图像矩阵 $X$（由文件 \texttt{orgSampleImg.mat} 提供），以及作为系统响应信号的模糊图像矩阵 $Y$（由文件 \texttt{bluredSampleImg.mat} 提供）。
+
+从系统辨识（System Identification）的角度来看，这是一个典型的``白箱''或``灰箱''问题。我们不仅拥有输入输出数据，还已知系统的数学结构为一阶单极点模型，其传递函数固定为 $H(z) = \frac{1-p}{1-pz^{-1}}$。因此，问题的本质可以归结为：在已知模型结构的前提下，利用观测数据寻找一个最优的参数标量 $\hat{p}$，使得该模型产生的预测输出与实际观测输出之间的误差最小化。
+
+由于图像模糊是逐行进行的，且假设每一行的模糊参数 $p$ 恒定，这意味着我们拥有成百上千组独立的输入输出序列（即图像的每一行），这为参数估计提供了极其丰富的数据样本，使得基于统计特性的高精度估计成为可能。
+
+\subsubsection{核心难点分析}
+
+尽管模型结构简单，但在实际工程求解中面临以下核心难点：
+
+{\heiti 超定方程组的求解（Overdetermined System）}：对于图像的每一行，甚至每一个像素点，理论上都可以列出一个关于 $p$ 的方程。然而，由于图像分辨率通常较高（例如 $512 \times 512$），我们将面临一个拥有数十万个方程但仅有一个未知数 $p$ 的超定方程组。不存在一个 $p$ 值能同时精确满足所有方程，因此必须寻求某种意义下的``最优解''而非``精确解''。
+
+{\heiti 数据噪声与数值稳定性}：实际图像数据在存储和传输过程中可能引入量化噪声，且图像中存在大量平坦区域（像素值变化为 0）或纹理复杂区域。在平坦区域，输入输出差分近似为零，直接计算会导致``0除以0''的数值不稳定。在噪声区域，微小的像素扰动可能导致局部计算出的 $p$ 值出现巨大偏差（甚至超出 $0 < p < 1$ 的物理范围）。因此，简单的代数求解（如取某一点直接计算）是不可行的，算法必须具备全局抗噪能力。
+
+{\heiti 模型假设的验证}：题目假设模糊过程严格符合单极点模型。然而，实际信号是否存在非线性失真？频域特性是否完全吻合？仅靠单一维度的估计难以验证模型的有效性。
+
+\subsubsection{总体设计策略：多维交叉验证}
+
+为了克服上述难点，确保参数估计的鲁棒性（Robustness）和准确性（Accuracy），本研究提出了``时域-频域-空域''三位一体的参数辨识策略。通过三种不同原理的方法进行独立估计，并进行交叉验证（Cross-Validation），以消除单一方法可能存在的系统性偏差。
+
+{\heiti 策略一：时域全局最小二乘法（Time-Domain Global Least Squares）}
+
+思路：立足于系统的差分方程 $y[n] = p y[n-1] + (1-p) x[n]$。
+
+优势：将参数估计转化为线性回归问题。利用全图所有像素点构建目标函数，通过最小化全局均方误差（MSE）来求解 $p$。这种方法能最大程度地利用数据信息，从统计上抑制零均值噪声的影响，是解决超定方程组的标准方法。
+
+{\heiti 策略二：频域响应非线性拟合（Frequency-Domain Nonlinear Fitting）}
+
+思路：利用离散傅里叶变换（DFT）分析输入输出信号的频谱比值，得到经验频率响应 $\hat{H}(e^{j\omega})$。
+
+优势：从物理本质上验证系统的低通滤波特性。通过拟合幅频和相频曲线，不仅能估计 $p$ 值，还能直观判断实际系统是否符合单极点模型的理论假设（例如相位延迟是否线性相关）。
+
+{\heiti 策略三：空域边缘阶跃响应分析（Spatial-Domain Step Response Analysis）}
+
+思路：利用图像中存在的竖直边缘（近似阶跃信号），分析模糊后的边缘扩散程度（阶跃响应）。
+
+优势：直观且具有物理可解释性。单极点系统的阶跃响应呈指数规律上升，通过检测边缘处的差分比值可以快速估计 $p$。该方法不依赖全图数据，适合快速局部检测，但对边缘提取的准确性要求较高。
+
+综上所述，本章将依次展开这三种方案的理论推导与实现，最终通过对比重构误差与统计特性，确定用于后续去模糊任务的最佳参数 $p$。
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.88\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance = 1cm and 1.2cm,
+    box/.style = {rectangle, draw, fill=blue!20, text width=2.5cm, text centered, minimum height=0.8cm, font=\footnotesize},
+    method/.style = {rectangle, draw, fill=green!20, text width=2.2cm, text centered, minimum height=0.7cm, font=\footnotesize},
+    arrow/.style = {->, >=stealth, thick}
+]
+    % 输入数据
+    \node[box, fill=orange!20] (input) {输入数据\\$X$, $Y$};
+    
+    % 三种方法
+    \node[method, above right=of input, yshift=0.3cm] (method1) {策略一：\\时域最小二乘};
+    \node[method, right=of input] (method2) {策略二：\\频域非线性拟合};
+    \node[method, below right=of input, yshift=-0.3cm] (method3) {策略三：\\空域边缘分析};
+    
+    % 参数估计结果
+    \node[box, fill=yellow!20, right=of method1, text width=1.2cm] (p1) {$\hat{p}_1$};
+    \node[box, fill=yellow!20, right=of method2, text width=1.2cm] (p2) {$\hat{p}_2$};
+    \node[box, fill=yellow!20, right=of method3, text width=1.2cm] (p3) {$\hat{p}_3$};
+    
+    % 交叉验证（居中位置）
+    \node[box, fill=red!20, right=of p2, text width=2.8cm, xshift=0.5cm] (validate) {交叉验证\\与综合评估};
+    
+    % 最优参数
+    \node[box, fill=purple!20, right=of validate, text width=2.2cm] (optimal) {最优参数\\$\hat{p}^*$};
+    
+    % 连接线 - 修复箭头路径，使用明确的锚点
+    \draw[arrow] (input.east) -- (method1.west);
+    \draw[arrow] (input.east) -- (method2.west);
+    \draw[arrow] (input.east) -- (method3.west);
+    
+    \draw[arrow] (method1.east) -- (p1.west);
+    \draw[arrow] (method2.east) -- (p2.west);
+    \draw[arrow] (method3.east) -- (p3.west);
+    
+    % 从p1, p2, p3到validate的箭头 - 修复路径
+    \draw[arrow] (p1.east) -- ++(0.2cm,0) |- (validate.west);
+    \draw[arrow] (p2.east) -- (validate.west);
+    \draw[arrow] (p3.east) -- ++(0.2cm,0) |- (validate.west);
+    
+    \draw[arrow] (validate.east) -- (optimal.west);
+    
+    % 标注（增大字体）
+    \node[above=0.1cm of method1, font=\small] {时域};
+    \node[above=0.1cm of method2, font=\small] {频域};
+    \node[below=0.1cm of method3, font=\small] {空域};
+\end{tikzpicture}%
+}
+\caption{模糊系统参数辨识的多维交叉验证策略}
+\label{fig:identification_strategy}
+\end{figure}
 
 \subsection{方案一：基于时域差分方程的全局最小二乘法}
 
-{\heiti 原理推导}：推导 $J(p)$ 误差函数，给出 $\hat{p}$ 的闭式解公式。
+\subsubsection{原理推导}
 
-{\heiti 程序设计}：简述矩阵运算的实现逻辑。
+本方案立足于离散时间系统的时域特性，旨在通过最小化预测误差的平方和来寻找最优参数 $p$。已知单极点系统的输入输出关系由一阶线性常系数差分方程描述：
 
-{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+\begin{equation}
+y[n] - p y[n-1] = (1-p) x[n]
+\end{equation}
 
-（注：此处可插入 Figure 2，展示该方法内部的统计稳定性）
+其中 $x[n]$ 为原始清晰图像信号，$y[n]$ 为模糊图像信号。为了将该非线性参数形式转化为便于求解的线性形式，我们将方程重组，分离含有参数 $p$ 的项与常数项：
+
+\begin{equation}
+y[n] - x[n] = p(y[n-1] - x[n])
+\end{equation}
+
+令 $\Delta_1[n] = y[n] - x[n]$ 表示当前时刻输出与输入的差值，$\Delta_2[n] = y[n-1] - x[n]$ 表示上一时刻输出与当前输入的差值。此时，原方程简化为过原点的线性回归模型：
+
+\begin{equation}
+\Delta_1[n] = p \cdot \Delta_2[n]
+\end{equation}
+
+在理想无噪声情况下，对于任意时刻 $n$，上述等式均严格成立。然而，考虑到实际观测数据中不可避免地存在量化噪声或模型误差，我们引入误差项 $e[n]$：
+
+\begin{equation}
+e[n] = \Delta_1[n] - p \cdot \Delta_2[n]
+\end{equation}
+
+为了获得全局最优的参数估计，我们定义目标函数 $J(p)$ 为全图所有行、所有有效像素点（$n \ge 2$）的误差平方和：
+
+\begin{equation}
+J(p) = \sum_{row=1}^{H} \sum_{n=2}^{W} |e_{row}[n]|^2 = \sum_{k} (\Delta_1[k] - p\Delta_2[k])^2
+\end{equation}
+
+其中 $k$ 遍历图像中的每一个有效样本点。根据最小二乘原理（Least Squares Principle），最优估计值 $\hat{p}$ 应使得目标函数取得极小值。令 $J(p)$ 对 $p$ 的一阶导数为零：
+
+\begin{equation}
+\frac{dJ}{dp} = -2 \sum_{k} \Delta_2[k] (\Delta_1[k] - p\Delta_2[k]) = 0
+\end{equation}
+
+整理上述方程，可得参数 $p$ 的闭式解（Closed-form Solution）：
+
+\begin{equation}
+\hat{p}_{LS} = \frac{\sum_{k} \Delta_1[k] \cdot \Delta_2[k]}{\sum_{k} (\Delta_2[k])^2}
+\end{equation}
+
+该解析解表明，最优参数 $p$ 本质上是两个差分序列互相关函数与自相关函数的比值。相比于迭代优化算法，该方法无需设置初始值，不存在陷入局部最优的风险，且计算复杂度仅为 $O(N)$，非常适合处理大规模图像数据。
+
+\subsubsection{程序设计思路}
+
+基于上述理论推导，MATLAB 程序的设计遵循``数据预处理—中间变量计算—全局统计''的逻辑流程。为了确保数值稳定性并提高计算效率，算法实现采取了以下关键策略：
+
+{\heiti 1. 全局累加策略}：
+
+虽然可以对每一行单独计算 $p$ 值再求平均，但这种方法容易受到某些纹理平坦行（分母接近零）的干扰，导致数值不稳定。本程序采用``分子分母分别全局累加''的策略。即初始化两个全局变量 \texttt{global\_numerator} 和 \texttt{global\_denominator}，在遍历每一行时，将该行的互相关项 $\sum \Delta_1 \Delta_2$ 和自相关项 $\sum \Delta_2^2$ 分别累加到全局变量中。最后再进行一次除法运算。这种方法等效于对全图数据进行加权平均，自动降低了低信噪比行（能量小）对最终结果的影响，显著提升了估计的鲁棒性。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=全局累加策略实现]
+% 全局累加器初始化
+global_numerator = 0;
+global_denominator = 0;
+
+for row = 1:H
+    % 行内累加器
+    row_numerator = 0;
+    row_denominator = 0;
+    
+    % ... 计算该行的累加项 ...
+    
+    % 累加到全局
+    global_numerator = global_numerator + row_numerator;
+    global_denominator = global_denominator + row_denominator;
+end
+
+% 全局p值估计（仅一次除法）
+p_estimated = global_numerator / global_denominator;
+\end{lstlisting}
+
+{\heiti 2. 边界条件处理}：
+
+由于差分方程涉及 $y[n-1]$，计算必须从序列的第二个点（$n=2$）开始，以避免数组索引越界。对于每一行的第一个点，由于缺乏前序信息，不参与误差计算。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=边界条件处理]
+for row = 1:H
+    x = orgImg(row, :);  % 原始行
+    y = bluredImg(row, :);  % 模糊行
+    
+    % 从第二列开始（n=2到W），避免越界
+    for n = 2:W
+        delta1 = y(n) - x(n);
+        delta2 = y(n-1) - x(n);  % 使用y[n-1]
+        
+        row_numerator = row_numerator + delta1 * delta2;
+        row_denominator = row_denominator + delta2^2;
+    end
+end
+\end{lstlisting}
+
+{\heiti 3. 异常值防护}：
+
+在计算过程中引入了数值保护机制。在执行除法前，检查分母是否大于极小阈值（如 $10^{-10}$）。若某行数据完全平坦导致分母趋近于零，则标记该行为无效（NaN），避免 \texttt{Inf} 或 \texttt{NaN} 污染全局结果。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=异常值防护机制]
+% 计算该行的p值（避免除零）
+if abs(row_denominator) > 1e-10
+    p_per_row(row) = row_numerator / row_denominator;
+else
+    p_per_row(row) = NaN;  % 该行信息不足
+end
+
+% 全局p值估计（同样需要检查）
+if abs(global_denominator) > 1e-10
+    p_estimated = global_numerator / global_denominator;
+else
+    p_estimated = NaN;
+end
+\end{lstlisting}
+
+\subsubsection{运行结果与性能评估}
+
+利用上述算法对样本图像进行处理，得到的全局参数估计结果为：
+
+\begin{equation}
+\hat{p} = 0.980000
+\end{equation}
+
+为了验证该估计值的可靠性，我们对逐行估计出的 $p$ 值进行了详细的统计分析，如图~\ref{fig:method1_distribution} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/figure2_method1_distribution.png}
+\caption{方法一：$p$ 值估计的统计稳定性分析}
+\label{fig:method1_distribution}
+\end{figure}
+
+{\heiti 逐行一致性分析（左上图）}：蓝色曲线展示了图像每一行独立估计出的 $p$ 值。可以看出，绝大多数行的估计值都紧密围绕在全局估计值（红色虚线，0.98）附近波动，表现出极高的一致性。仅有极少数行存在微小偏差，这通常对应于图像中纹理极少或纯色的区域。
+
+{\heiti 分布特性分析（右上图与左下图）}：直方图和箱线图进一步量化了这种稳定性。数据的分布极其集中，箱线图的四分位距（IQR）非常窄，且离群点极少。这表明算法对不同图像内容的适应性极强，未出现系统性的偏差。
+
+{\heiti 正态性检验（右下图）}：Q-Q 图（Quantile-Quantile Plot）显示输入样本的分位数与标准正态分布的分位数呈现高度的线性关系。这意味着估计误差服从正态分布，符合最小二乘法的统计假设（高斯白噪声假设）。这一特性有力地证明了该估计量是无偏的（Unbiased）且有效的（Efficient），从统计学角度确认了 $p=0.98$ 是一个高置信度的估计结果。
 
 \subsection{方案二：基于频域响应的非线性拟合}
 
