@@ -371,6 +371,8 @@ y[n] = p y[n-1] + (1-p) x[n]
 
 \subsection{方案一：基于时域差分方程的全局最小二乘法}
 
+本方案直接从系统的时域差分方程出发，通过构建全局最小二乘优化问题来估计参数 $p$。该方法将参数估计转化为线性回归问题，具有计算效率高、数值稳定性好、无需迭代优化等优势，是处理大规模图像数据的理想选择。
+
 \subsubsection{原理推导}
 
 本方案立足于离散时间系统的时域特性，旨在通过最小化预测误差的平方和来寻找最优参数 $p$。已知单极点系统的输入输出关系由一阶线性常系数差分方程描述：
@@ -517,13 +519,129 @@ end
 
 \subsection{方案二：基于频域响应的非线性拟合}
 
-{\heiti 原理推导}：推导 $H(e^{j\omega})$，建立频域误差最小化模型。
+本方案从频域角度分析系统的传递特性，通过拟合理论频率响应与经验频率响应来估计参数 $p$。相比于时域方法，频域分析能够同时捕捉系统的幅度特性和相位特性，从而更全面地验证系统模型的正确性，并为参数估计提供额外的约束条件。
 
-{\heiti 程序设计}：FFT变换、加权策略、优化搜索算法。
+\subsubsection{原理推导}
 
-{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+对于线性时不变（LTI）系统，其输入信号 $x[n]$ 与输出信号 $y[n]$ 在频域满足乘积关系：
 
-（注：此处插入 Figure 3，展示频域拟合效果）
+\begin{equation}
+Y(e^{j\omega}) = H(e^{j\omega}) X(e^{j\omega})
+\end{equation}
+
+其中 $H(e^{j\omega})$ 为系统的频率响应函数。对于题目给定的单极点系统，其传递函数 $H(z) = \frac{1-p}{1-pz^{-1}}$ 在单位圆上的频率响应（即令 $z = e^{j\omega}$）可表示为：
+
+\begin{equation}
+H(e^{j\omega}; p) = \frac{1-p}{1 - p e^{-j\omega}} = \frac{1-p}{1 - p(\cos\omega - j\sin\omega)}
+\end{equation}
+
+该复数函数同时包含了系统的幅度特性 $|H(e^{j\omega})|$ 和相位特性 $\angle H(e^{j\omega})$。我们的目标是根据观测到的输入频谱 $X(e^{j\omega})$ 和输出频谱 $Y(e^{j\omega})$，计算经验频率响应 $\hat{H}_{meas}(\omega)$，并寻找最优参数 $p$，使得理论响应 $H(e^{j\omega}; p)$ 与经验响应之间的差异最小化。
+
+然而，直接计算 $\hat{H}_{meas}(\omega) = Y(e^{j\omega}) / X(e^{j\omega})$ 在数值上极不稳定。当输入信号在某些频率点 $\omega_k$ 处的能量 $|X(e^{j\omega_k})|$ 接近零时，噪声会被除法操作急剧放大，导致巨大的估计误差。为了解决这一问题，我们构建一个加权非线性最小二乘优化模型。定义目标函数 $J_{freq}(p)$ 为加权误差平方和：
+
+\begin{equation}
+J_{freq}(p) = \sum_{k} w_k \left| \frac{Y(\omega_k)}{X(\omega_k)} - H(\omega_k; p) \right|^2
+\end{equation}
+
+为了抑制低能量频点的噪声干扰，取权重 $w_k$ 与输入信号的功率谱成正比，即 $w_k = |X(\omega_k)|^2$。此时，目标函数简化为：
+
+\begin{equation}
+J_{freq}(p) = \sum_{k} \left| Y(\omega_k) - H(\omega_k; p)X(\omega_k) \right|^2
+\end{equation}
+
+这一加权策略不仅规避了除零风险，还使得优化过程更加关注信号能量集中的主要频段，从而提高了参数估计的信噪比。
+
+\subsubsection{程序设计思路}
+
+基于上述频域分析理论，MATLAB 程序的实现流程如下：
+
+{\heiti 1. 频谱计算与有效频点筛选}：
+
+对图像的每一行进行快速傅里叶变换（FFT），获得离散频谱 $X[k]$ 和 $Y[k]$。利用实信号频谱的共轭对称性，仅需分析前半部分频率（$0 \le \omega \le \pi$）。为了进一步提升鲁棒性，程序设置了自适应阈值，仅保留幅值大于最大幅值 1\% 的频点参与计算，剔除那些仅由背景噪声主导的无效频点。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=频谱计算与有效频点筛选]
+% 计算FFT
+X = fft(x);
+Y = fft(y);
+
+
+% 只使用前半部分频率（实信号的对称性）
+half_length = floor(W/2) + 1;
+X_half = X(1:half_length);
+Y_half = Y(1:half_length);
+
+
+% 筛选有效频点（避免噪声干扰）
+X_mag = abs(X_half);
+valid_idx = X_mag > 0.01 * max(X_mag);  % 只使用幅值足够大的频点
+\end{lstlisting}
+
+{\heiti 2. 经验频响与权重构建}：
+
+对于筛选出的有效频点，计算其经验频率响应 $\hat{H}_{emp}[k] = Y[k] / X[k]$，并同步计算对应的权重向量 $W[k] = |X[k]|^2$。为了平衡不同行之间的能量差异，对每一行的权重进行归一化处理，使得每行对总目标函数的贡献相对均衡。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=经验频响与权重构建]
+if sum(valid_idx) > 10  % 确保有足够的有效频点
+    H_empirical = Y_half(valid_idx) ./ X_half(valid_idx);
+    
+    % 计算权重：与|X|^2成比例
+    weights = X_mag(valid_idx).^2;
+    weights = weights / sum(weights);  % 归一化使总权重为1
+    
+    % 存储数据用于全局优化
+    all_H_empirical = [all_H_empirical; H_empirical(:)];
+    all_omega = [all_omega; omega_valid(:)];
+    all_weights = [all_weights; weights(:)];
+end
+\end{lstlisting}
+
+{\heiti 3. 非线性优化搜索}：
+
+将所有行的频响数据和权重汇总，构建全局目标函数句柄 \texttt{objective}。由于待估参数 $p$ 是标量且取值范围已知（$0 < p < 1$），采用一维有界搜索算法（如 \texttt{fminbnd}）直接求解全局最优解。相比于多维梯度下降，该方法收敛速度快且必定能找到区间内的全局极小值。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=非线性优化搜索]
+% 定义理论传递函数
+H_theory = @(omega, p) (1 - p) ./ (1 - p * exp(-1j * omega));
+
+% 定义目标函数（加权均方误差）
+objective = @(p) sum(all_weights .* ...
+    abs(all_H_empirical - H_theory(all_omega, p)).^2);
+
+% 使用fminbnd进行一维搜索（p在0到1之间）
+options = optimset('Display', 'off', 'TolX', 1e-8);
+p_estimated = fminbnd(objective, 0, 0.999, options);
+\end{lstlisting}
+
+\subsubsection{运行结果与性能评估}
+
+利用该频域拟合算法，得到的参数估计结果为：
+
+\begin{equation}
+\hat{p} = 0.975664
+\end{equation}
+
+该结果与方案一的时域估计值（0.9800）非常接近，相对误差仅为 0.44\%，有力地验证了单极点模型假设的正确性。为了直观评估拟合效果，我们绘制了频率响应对比图，如图~\ref{fig:method2_frequency} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/figure3_method2_frequency.png}
+\caption{方法二：频域响应拟合效果分析}
+\label{fig:method2_frequency}
+\end{figure}
+
+{\heiti 幅度响应拟合（左图）}：
+
+蓝色实线表示经验测量的幅度响应 $|H_{emp}(\omega)|$，红色虚线表示基于估计参数 $\hat{p}$ 的理论幅度响应。可以看出，在低频段（$\omega < 0.5$ rad），两者吻合度极高，清晰地展现了系统的低通滤波特性。在高频段，由于信号能量衰减导致信噪比下降，经验曲线出现剧烈震荡（噪声主导），但理论曲线依然平滑地穿过震荡中心，说明加权策略成功地抑制了高频噪声对参数估计的干扰。
+
+{\heiti 相位响应拟合（右图）}：
+
+相位信息的拟合是频域方法的独特优势。右图显示，经验相位（蓝色）虽然在全频段剧烈跳变（由于相位卷绕及噪声），但在低频区域，其整体趋势与理论相位曲线（红色虚线）高度一致。理论曲线呈现出明显的非线性滞后特性，这正是单极点系统群延时（Group Delay）随频率变化的典型特征。相位拟合的成功不仅确认了 $p$ 值的准确性，更验证了系统因果性与时序逻辑的正确性，这是单纯时域幅度分析无法提供的强有力证据。
 
 \subsection{方案三：基于空域边缘阶跃响应分析}
 
