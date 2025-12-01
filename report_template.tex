@@ -10,6 +10,12 @@
 \usepackage{booktabs}
 \usepackage{titlesec}  % 用于设置标题格式
 \usepackage{tocloft}   % 用于设置目录格式
+\usepackage{amsmath}   % 数学公式支持
+\usepackage{amsfonts}  % 数学字体支持
+\usepackage{zhnumber}   % 中文数字支持
+
+% 公式编号与章节关联（公式编号格式：章节号.公式号，如 1.1, 1.2, 2.1 等）
+\numberwithin{equation}{section}
 
 % 页面设置
 \geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
@@ -52,17 +58,17 @@
         \vspace{2cm}
         
         % 题目 - 黑体+仿宋_GB2312 20pt
-        {\dawu {\heiti 题目：}\fangsong\underline{\makebox[10cm][c]{\ }}}
+        {\dawu {\heiti 题目：}\fangsong\underline{\makebox[10cm][c]{数字图像模糊辨识与重建}}}
         
-        \vspace{2cm}
+        \vspace{4cm}
         
         % 表格信息 - 仿宋_GB2312 四号
         \begin{spacing}{1.8}
         {\fangsong\sihao
         \begin{tabular}{ll}
-            姓\hspace{1em}名： & \underline{\makebox[8cm][c]{龚海心}} \\[0.6cm]
-            学\hspace{1em}号： & \underline{\makebox[8cm][c]{U202414049}} \\[0.6cm]
-            时\hspace{1em}间： & \underline{\makebox[8cm][c]{2025.12.1}} \\[0.6cm]
+            姓\hspace{1em}名： & \underline{\makebox[8cm][c]{龚海心}} \\
+            学\hspace{1em}号： & \underline{\makebox[8cm][c]{U202414049}} \\
+            时\hspace{1em}间： & \underline{\makebox[8cm][c]{2025.12.1}} \\
             指导教师： & \underline{\makebox[8cm][c]{程孟凡}} \\
         \end{tabular}
         }
@@ -71,21 +77,36 @@
     \end{center}
 \end{titlepage}
 
-% 封面后分页
+% 封面后分页（第一部分结束：封面无页码）
 \newpage
 
-% 设置页眉页脚（目录页和正文页都使用）
+% 第二部分：前置部分（摘要、目录）- 使用罗马数字页码
+\pagenumbering{roman}  % 切换到罗马数字页码（I, II, III...）
+\setcounter{page}{1}    % 从I开始编号
+
+% 设置页眉页脚（目录页使用）
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[C]{华中科技大学光学与电子信息学院}
+\fancyhead[C]{华中科技大学光学与电子信息学院《信号与系统》工程设计问题设计报告}
 \fancyfoot[C]{\thepage}
 
 % 目录设置
 % 确保目录标题为中文
 \renewcommand{\contentsname}{目录}
-% 目录标题样式：与一级标题相同但无编号（黑体三号居中）
-\renewcommand{\cfttoctitlefont}{\heiti\sanhao\centering}
-\renewcommand{\cftaftertoctitle}{\vspace{3pt}}
+% 目录标题样式：与一级标题相同但无编号（黑体三号居中，目录整体居中需要自定义命令包裹 toc）
+\renewcommand{\cfttoctitlefont}{\heiti\sanhao}
+\renewcommand{\cftaftertoctitle}{\hfill}
+
+% 使目录标题居中显示
+\makeatletter
+\renewcommand{\tableofcontents}{%
+  \begin{center}
+    {\heiti\sanhao 目录\par}
+    \vspace{3pt}
+  \end{center}
+  \@starttoc{toc}
+}
+\makeatother
 
 % 目录格式设置
 \renewcommand{\cftsecfont}{\fangsong\xiaosi}      % 一级标题：仿宋小四
@@ -95,6 +116,13 @@
 \renewcommand{\cftsecpagefont}{\fangsong\xiaosi}      % 一级标题页码字体
 \renewcommand{\cftsubsecpagefont}{\fangsong\xiaosi} % 二级标题页码字体
 \renewcommand{\cftsubsubsecpagefont}{\fangsong\xiaosi} % 三级标题页码字体
+
+% 启用所有级别的点线
+\renewcommand{\cftdot}{.}  % 点线样式
+\renewcommand{\cftdotsep}{1.5}  % 点线间距（点之间的间距）
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}  % 一级标题点线
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}  % 二级标题点线
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}  % 三级标题点线
 
 % 目录间距设置
 \setlength{\cftbeforesecskip}{6pt}      % 一级标题前间距
@@ -106,16 +134,30 @@
 \setlength{\cftsubsecindent}{1.5em} % 二级标题缩进
 \setlength{\cftsubsubsecindent}{3em} % 三级标题缩进
 
-% 目录点线间距
+% 目录编号和点线宽度设置
 \setlength{\cftsecnumwidth}{2em}      % 一级标题编号宽度
 \setlength{\cftsubsecnumwidth}{2.5em} % 二级标题编号宽度
 \setlength{\cftsubsubsecnumwidth}{3em} % 三级标题编号宽度
 
-% 生成目录
+% 生成目录（居中显示）
+\begin{center}
+\begin{minipage}{12cm}  % 设置目录宽度
 \tableofcontents
+\end{minipage}
+\end{center}
 
-% 目录后分页
+% 目录后分页（第二部分结束：目录使用罗马数字）
 \newpage
+
+% 第三部分：正文及后续部分 - 使用阿拉伯数字页码，从1开始
+\pagenumbering{arabic}  % 切换到阿拉伯数字页码（1, 2, 3...）
+\setcounter{page}{1}     % 从1开始重新编号
+
+% 设置页眉页脚（正文页使用）
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{华中科技大学光学与电子信息学院《信号与系统》工程设计问题设计报告}
+\fancyfoot[C]{\thepage}
 
 % 正文开始
 % 正文字体和段落设置
@@ -128,10 +170,10 @@
 \selectfont
 
 % 标题格式设置
-% 一级标题：黑体三号居中，编号格式：1.
+% 一级标题：黑体三号居中，编号格式：第一章，标题前分页
 \titleformat{\section}
-    {\heiti\sanhao\centering}
-    {\thesection.}
+    {\newpage\heiti\sanhao\centering}
+    {第\zhnum{section}章}
     {1em}
     {}
 \titlespacing{\section}{0pt}{3pt}{3pt}
@@ -152,35 +194,162 @@
     {}
 \titlespacing{\subsubsection}{0pt}{3pt}{3pt}
 
-\section{引言}
+% 摘要
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}  % 将摘要添加到目录
 
-这里开始正文内容。这是一个示例段落，展示了仿宋GB2312小四号字体、首行缩进2字符、行距1.25倍的效果。
+（简述背景、任务一的参数估计过程及最优结果、任务二的去模糊设计及最终恢复效果。）
 
-这是第二段内容，可以看到段落之间的间距设置。
+\section{绪论}
 
-\section{设计方案}
+\subsection{研究背景与意义}
 
-设计方案内容。
+在当今数字化信息时代，数字图像作为信息传递与感知的重要载体，广泛应用于航空航天侦察、医学影像诊断、工业自动化检测以及日常消费电子等诸多关键领域。然而，受限于成像系统的物理特性、环境干扰、相对运动或光学对焦偏差等因素，实际获取的图像往往不可避免地遭受质量退化，其中以图像模糊最为常见。这种退化不仅降低了图像的视觉保真度，掩盖了关键的纹理与边缘细节，更严重影响了后续基于图像的高层计算机视觉任务（如目标识别、特征提取与场景理解）的准确性与鲁棒性。因此，图像复原技术，即利用退化过程的先验知识从观测到的模糊图像中重构出原始清晰图像，已成为信号处理与计算机视觉领域的核心研究课题之一。
 
-\subsection{方案一}
+从信号与系统的工程视角审视，图像复原本质上是一个典型的反问题求解过程。其核心挑战在于如何建立精确的数学模型来描述图像的退化机制，并据此设计逆向系统以抵消退化效应。本工程设计课题聚焦于一类特定的线性时不变（LTI）模糊系统，旨在通过信号处理的理论框架，深入探讨系统辨识与逆滤波器设计的全过程。通过本研究，不仅能够解决具体的单极点系统去模糊问题，更能深入理解离散时间系统在频域分析、$\mathcal{Z}$变换及差分方程求解等方面的实际工程意义，验证信号与系统理论在解决复杂现实问题中的有效性与普适性。
 
-这是二级标题下的内容。
+\subsection{问题描述与建模}
 
-\subsubsection{详细说明}
+本工程设计问题的核心在于处理由特定离散时间系统引起的图像模糊。为了便于数学处理与分析，我们将二维图像的退化过程简化为一维信号处理问题。具体而言，假设图像的模糊化是逐行（或逐列）独立进行的，且每一行的处理过程均遵循相同的线性时不变（LTI）系统特性。在此框架下，观测到的模糊图像信号可以被视为原始清晰图像信号经过一个低通滤波器的卷积输出，并可能叠加了加性噪声。本研究的任务主要分为两个阶段：首先是基于已知样本数据的系统参数辨识，其次是基于辨识参数的逆系统设计与图像重建。
 
-这是三级标题下的内容。
+\subsubsection{图像退化的数学模型}
 
-\section{实现过程}
+在本课题中，导致图像模糊的物理机制被建模为一个一维单极点离散时间 LTI 系统。设 $x[n]$ 表示原始清晰图像的某一行像素序列，$y[n]$ 表示经过模糊处理后的对应行像素序列。该模糊系统的传递函数 $H_{blur}(z)$ 由题目给定为：
 
-实现过程内容。
+\begin{equation}
+H_{blur}(z) = \frac{Y(z)}{X(z)} = \frac{1-p}{1-pz^{-1}}
+\end{equation}
 
-\section{结果与分析}
+其中，$z$ 为复频域变量，$p$ 为决定系统特性的关键常数参数。当 $0 < p < 1$ 时，该系统的极点位于单位圆内的实轴上，且接近单位圆边界，表现出低通滤波特性，从而导致图像高频细节丢失，产生模糊效应。为了在时域内描述该过程，我们对上述传递函数进行逆 $\mathcal{Z}$ 变换分析。将传递函数展开为输入输出的代数关系 $Y(z)(1 - pz^{-1}) = X(z)(1 - p)$，利用 $\mathcal{Z}$ 变换的时移性质 $\mathcal{Z}^{-1}[z^{-k}Y(z)] = y[n-k]$，可推导出该系统对应的线性常系数差分方程：
 
-结果与分析内容。
+\begin{equation}
+y[n] - p y[n-1] = (1-p) x[n]
+\end{equation}
 
-\section{总结}
+整理后得到输出信号的递推表达形式：
 
-总结内容。
+\begin{equation}
+y[n] = p y[n-1] + (1-p) x[n]
+\end{equation}
+
+该方程揭示了模糊图像中当前像素值不仅取决于当前的原始输入，还受到前一时刻输出值的加权影响，这种"记忆"效应正是造成图像边缘拖尾与模糊的数学本质。此外，系统的单位脉冲响应 $h_{blur}[n]$ 可通过对 $H_{blur}(z)$ 进行逆变换得到，即 $h_{blur}[n] = (1-p)p^n u[n]$，其中 $u[n]$ 为单位阶跃序列。这表明该模糊过程在时域上表现为原始信号与指数衰减序列的卷积。
+
+\subsubsection{任务分解：系统辨识与逆系统设计}
+
+基于上述数学模型，本研究面临两个紧密相关的核心任务。首要任务是{\heiti 系统辨识}，即在参数 $p$ 未知的情况下，利用给定的原始清晰图像样本 $x[n]$ 和对应的模糊图像样本 $y[n]$，通过数学优化方法反向估计出参数 $p$ 的精确值。这是一个典型的参数估计问题，要求算法具备良好的抗噪性和鲁棒性，以确保在数据存在潜在误差时仍能获得准确的系统模型。第二个任务是{\heiti 逆系统设计}，即在参数 $p$ 已知（或已估计）的前提下，设计一个去模糊系统 $H_{deblur}(z)$。根据系统理论，理想的去模糊系统应为模糊系统的逆系统，即 $H_{deblur}(z) = 1 / H_{blur}(z)$。该逆系统旨在消除由 $H_{blur}(z)$ 引入的幅频衰减和相频失真，从而从模糊观测值 $y[n]$ 中尽可能无损地恢复出原始信号 $x[n]$。然而，逆系统通常具有高通特性，极易放大高频噪声，因此在设计过程中还需综合考虑系统的稳定性、因果性以及对噪声的敏感度，以实现图像复原质量的最优化。
+
+\section{任务一：模糊系统参数辨识}
+
+\subsection{问题分析与设计思路}
+
+分析已知条件：输入（清晰图）与输出（模糊图）。
+
+核心难点：如何从含有潜在噪声的数据中提取精确的模型参数。
+
+{\heiti 总体策略}：提出三种不同维度的解决方案（时域、频域、空域）进行交叉验证。
+
+\subsection{方案一：基于时域差分方程的全局最小二乘法}
+
+{\heiti 原理推导}：推导 $J(p)$ 误差函数，给出 $\hat{p}$ 的闭式解公式。
+
+{\heiti 程序设计}：简述矩阵运算的实现逻辑。
+
+{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+
+（注：此处可插入 Figure 2，展示该方法内部的统计稳定性）
+
+\subsection{方案二：基于频域响应的非线性拟合}
+
+{\heiti 原理推导}：推导 $H(e^{j\omega})$，建立频域误差最小化模型。
+
+{\heiti 程序设计}：FFT变换、加权策略、优化搜索算法。
+
+{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+
+（注：此处插入 Figure 3，展示频域拟合效果）
+
+\subsection{方案三：基于空域边缘阶跃响应分析}
+
+{\heiti 原理推导}：推导阶跃响应 $s[n]$ 及差分比值与 $p$ 的关系。
+
+{\heiti 程序设计}：边缘检测（Sobel）、中值滤波统计。
+
+{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+
+（注：此处插入 Figure 4，展示边缘检测分布）
+
+\subsection{综合评估与最优参数确定}
+
+（这是最关键的一节，用于横向对比三个方案）
+
+{\heiti 评估指标定义}：解释 RMSE, PSNR, SSIM, 稳定性, 计算时间。
+
+{\heiti 重构性能对比}：
+
+利用三个不同的 $p$ 值重构模糊图像。
+
+（此处插入 Figure 1：柱状图对比）
+
+（此处插入 Figure 5：重构误差残差图对比）
+
+{\heiti 综合性能雷达图分析}：
+
+（此处插入 Figure 6：雷达图）
+
+分析各方案优劣（如：方案一综合最优，方案二频域拟合好但慢，方案三不稳定）。
+
+{\heiti 结论}：最终选定 {\heiti 方案一} 的结果（例如 $p=0.98$）作为后续任务的参数。
+
+\section{任务二：图像去模糊逆系统设计}
+
+\subsection{逆系统理论基础}
+
+{\heiti 逆系统概念}：$H_{inv}(z) = 1/H_{blur}(z)$。
+
+{\heiti 零极点分析}：
+
+原系统：单极点 $p$（低通）。
+
+逆系统：单零点 $p$（高通）。
+
+讨论系统的稳定性与因果性（ROC分析）。
+
+\subsection{去模糊系统设计}
+
+{\heiti 传递函数设计}：写出 $H_{deblur}(z) = \frac{1-pz^{-1}}{1-p}$。
+
+{\heiti 差分方程推导}：$y_{new}[n] = \frac{1}{1-p}(x_{blur}[n] - p x_{blur}[n-1])$。
+
+{\heiti 边界条件处理}：讨论图像边缘（$n=1$时）如何处理（如假设 $x[0]=0$ 或边界延拓）。
+
+\subsection{程序实现与结果分析}
+
+{\heiti 实验设置}：使用任务一确定的 $p=0.98$ 对目标图像 `bluredImg.mat` 进行处理。
+
+{\heiti 恢复结果展示}：
+
+展示原始模糊图 vs. 恢复后的清晰图。
+
+细节放大对比（体现边缘变锐利）。
+
+{\heiti 结果讨论}：
+
+视觉效果评价。
+
+{\heiti 噪声敏感性分析}（重要加分点）：指出逆系统作为高通滤波器，虽然恢复了边缘，但也可能放大了背景噪声（如果结果图有噪点，正好在此处分析）。
+
+\section{总结与展望}
+
+{\heiti 工作总结}：回顾系统辨识的三个方法和去模糊的效果。
+
+{\heiti 核心结论}：再次强调时域最小二乘法的优越性和单零点逆系统的有效性。
+
+{\heiti 不足与改进}：（可选）提到如果噪声很大，简单的逆系统可能不够，未来可采用维纳滤波等。
+
+\section*{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+
+（参考文献内容）
 
 \end{document}
 
