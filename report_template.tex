@@ -645,35 +645,178 @@ p_estimated = fminbnd(objective, 0, 0.999, options);
 
 \subsection{方案三：基于空域边缘阶跃响应分析}
 
-{\heiti 原理推导}：推导阶跃响应 $s[n]$ 及差分比值与 $p$ 的关系。
+本方案从图像内容的几何特征出发，利用模糊系统对理想边缘的平滑效应进行参数辨识。与前两种依赖全图数据的方法不同，该方法模拟了人类视觉系统对``模糊''的感知方式——即通过观察边缘的锐利程度来判断模糊程度。该方法具有直观的物理意义，但受局部纹理干扰较大，适合作为其他方法的验证和补充。
 
-{\heiti 程序设计}：边缘检测（Sobel）、中值滤波统计。
+\subsubsection{原理推导}
 
-{\heiti 初步结果}：给出该方法算出的 $p$ 值。
+在数字图像中，物体轮廓或纹理突变处通常表现为灰度值的阶跃变化。假设原始图像 $x[n]$ 在某处存在一个理想的单位阶跃信号 $u[n]$，则经过单极点系统 $H(z) = \frac{1-p}{1-pz^{-1}}$ 处理后，其输出 $s[n]$ 即为系统的单位阶跃响应：
 
-（注：此处插入 Figure 4，展示边缘检测分布）
+\begin{equation}
+s[n] = x[n] * h[n] = \sum_{k=0}^{n} (1-p)p^k = (1-p)\frac{1-p^{n+1}}{1-p} = 1 - p^{n+1} \quad (n \ge 0)
+\end{equation}
+
+该响应表明，模糊后的边缘不再是陡峭的跳变，而是呈现出指数规律的平滑过渡。为了提取参数 $p$，我们对该阶跃响应求一阶差分，得到系统的单位脉冲响应的缩放形式：
+
+\begin{equation}
+\Delta s[n] = s[n] - s[n-1] = (1 - p^{n+1}) - (1 - p^n) = (1-p)p^n
+\end{equation}
+
+考察相邻两个采样点的差分比值：
+
+\begin{equation}
+\text{Ratio}[n] = \frac{\Delta s[n+1]}{\Delta s[n]} = \frac{(1-p)p^{n+1}}{(1-p)p^n} = p
+\end{equation}
+
+上述推导揭示了一个重要的物理性质：对于单极点模糊系统，边缘处相邻像素灰度差分的比值恒定为 $p$。这一性质为我们提供了一种无需频域变换、直接在空域进行局部参数估计的直观方法。
+
+\subsubsection{程序设计思路}
+
+基于上述原理，MATLAB 程序采用了``边缘定位—局部提取—鲁棒估计''的三级处理策略，以克服实际图像中非理想阶跃和噪声的干扰：
+
+{\heiti 1. 自适应边缘检测}：
+
+首先计算模糊图像在水平方向上的差分（即列方向梯度），以定位竖直边缘。为了适应不同图像的对比度差异，程序不使用固定阈值，而是动态计算梯度幅值的 95\% 分位数作为自适应阈值，从而筛选出图像中最显著的强边缘位置。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=自适应边缘检测]
+% 计算列方向的梯度（检测竖直边缘）
+grad_col = abs(diff(bluredImg, 1, 2));  % 列方向差分
+
+% 使用自适应阈值：找到强边缘（阈值为梯度的95百分位）
+threshold = prctile(grad_col(:), 95);
+
+% 找到该行的强边缘位置
+edge_positions = find(grad_col(row, :) > threshold);
+\end{lstlisting}
+
+{\heiti 2. 局部窗口数据提取与双重验证}：
+
+对于每一个检测到的边缘点，提取其右侧一定长度（如 20 个像素）的数据窗口。为了确保估计的可靠性，算法在窗口内同时采用两种方法进行参数估算：
+
+\begin{itemize}
+    \item {\heiti 差分比值法}：直接计算相邻差分比值，取其中值。
+    \item {\heiti 对数线性拟合}：利用 $\ln(\Delta s[n]) = n \ln p + \ln(1-p)$ 的线性关系，对差分的对数值进行线性回归，通过斜率反解 $p$。
+\end{itemize}
+
+最终结果取两者的加权平均，这种双重验证机制有效降低了单一方法因噪声导致的偶然误差。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=双重验证机制]
+% 方法1：一阶差分比值
+dy = diff(y_segment);
+[~, sorted_idx] = sort(abs(dy), 'descend');
+top_idx = sorted_idx(1:min(5, length(sorted_idx)));
+
+% 计算相邻差分的比值
+ratios = [];
+for i = 1:length(top_idx)-1
+    if abs(dy(top_idx(i))) > 1e-4
+        ratio = abs(dy(top_idx(i+1)) / dy(top_idx(i)));
+        if ratio > 0.5 && ratio < 1.0
+            ratios = [ratios, ratio];
+        end
+    end
+end
+p_edge = median(ratios);
+
+% 方法2：对数线性拟合
+abs_dy = abs(dy(1:min(10, length(dy))));
+valid = abs_dy > 1e-6;
+if sum(valid) >= 3
+    n_vals = find(valid);
+    log_dy_vals = log(abs_dy(valid));
+    p_fit = polyfit(n_vals(:), log_dy_vals(:), 1);
+    p_log = exp(p_fit(1));  % 斜率对应log(p)
+    
+    % 综合两种方法的结果
+    p_edge = 0.7 * p_edge + 0.3 * p_log;
+end
+\end{lstlisting}
+
+{\heiti 3. 鲁棒统计与异常值剔除}：
+
+由于图像纹理复杂，并非所有检测到的边缘都是理想阶跃。因此，程序收集全图所有边缘点的 $p$ 值估计，利用四分位距（IQR）准则剔除离群值（Outliers）。最后，采用加权平均法（权重随偏离中位数的距离呈高斯衰减）计算最终的全局估计值 $\hat{p}$。
+
+核心代码实现如下：
+
+\begin{lstlisting}[language=Matlab, caption=鲁棒统计与异常值剔除]
+% 去除明显的异常值（使用四分位距方法）
+q1 = prctile(all_p_estimates, 25);
+q3 = prctile(all_p_estimates, 75);
+iqr = q3 - q1;
+lower_bound = q1 - 1.5 * iqr;
+upper_bound = q3 + 1.5 * iqr;
+
+valid_estimates = all_p_estimates(all_p_estimates >= lower_bound & ...
+                                  all_p_estimates <= upper_bound);
+
+% 使用加权平均：给接近中位数的值更高权重
+med = median(valid_estimates);
+weights = exp(-((valid_estimates - med).^2) / (2 * 0.01^2));
+p_estimated = sum(valid_estimates .* weights) / sum(weights);
+\end{lstlisting}
+
+\subsubsection{运行结果与性能评估}
+
+利用该空域边缘拟合算法，得到的参数估计结果为：
+
+\begin{equation}
+\hat{p} = 0.967810
+\end{equation}
+
+该结果略低于前两种方法（0.9800 和 0.9757），相对误差约为 1.2\%。为了深入分析这种偏差的来源，我们绘制了边缘检测位置及 $p$ 值分布图，如图~\ref{fig:method3_edges} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/figure4_method3_edges.png}
+\caption{方法三：边缘检测位置及 $p$ 值分布分析}
+\label{fig:method3_edges}
+\end{figure}
+
+{\heiti 空间分布特性（右图）}：
+
+散点图展示了算法检测到的有效边缘位置（横纵坐标）及其对应的局部 $p$ 值（颜色编码）。可以看出，检测点主要集中在图像中对比度强烈的建筑轮廓和纹理边界处。颜色的整体均一性（主要为青色和黄色）表明模糊程度在空间上是相对均匀的，验证了线性时不变（LTI）系统的假设。然而，部分区域颜色的杂乱跳变也反映了局部纹理对估计结果的干扰。
+
+{\heiti 统计分布特性（左图）}：
+
+直方图显示了所有边缘处 $p$ 值估计的分布情况。虽然峰值明显集中在 0.97 附近（红色虚线所示），但分布呈现出明显的左侧长尾（Left-skewed tail）。这意味着存在一定数量的边缘点估计出的 $p$ 值显著偏小。这主要是因为实际图像中的边缘往往并非理想阶跃，可能包含过渡带或纹理细节，导致差分衰减速度快于理论模型。这种长尾效应拉低了整体均值，解释了为何方案三的估计结果略低于方案一和方案二。尽管如此，该方法依然提供了具有物理意义的参数下界估计。
 
 \subsection{综合评估与最优参数确定}
 
-（这是最关键的一节，用于横向对比三个方案）
+为了从上述三种备选方案中遴选出最适合后续去模糊任务的系统参数 $p$，本节建立了一个涵盖重构精度、统计一致性、视觉质量及计算效率的多维评估体系。我们不仅关注各项指标的数值差异，更致力于通过深度分析揭示造成这些差异的理论根源，从而为最终的参数选择提供坚实的科学依据。
 
-{\heiti 评估指标定义}：解释 RMSE, PSNR, SSIM, 稳定性, 计算时间。
+首先，考察三种方法所得参数的一致性与偏差归因。实验结果显示，基于时域最小二乘法（方法一）、频域非线性拟合（方法二）和空域边缘分析（方法三）所估计出的参数值分别为 $0.9800$、$0.9757$ 和 $0.9678$。这三个基于完全不同物理原理的估计值表现出了高度的一致性，其变异系数仅为 $0.63\%$，有力地验证了单极点模型假设的正确性，排除了模型严重失配的可能性。然而，值得注意的是，方法三的估计值始终略低于方法一。这种系统性偏差可归因于实际图像中``非理想阶跃''的影响：方法三假设图像边缘是理想的阶跃信号，但实际边缘往往具有一定的过渡宽度。当模糊系统作用于一个本身就不够锐利的边缘时，其输出的衰减拖尾在视觉上会显得比理论值更短，从而导致算法误判系统的极点 $p$ 较小。相比之下，方法一利用全图数据进行全局回归，不受局部边缘形态的干扰，因此其结果在理论上更为准确。
 
-{\heiti 重构性能对比}：
+进而，通过定量指标分析重构质量的数学必然性。如图~\ref{fig:method_comparison} 所示，利用各方法估计的参数对原始图像进行重构后，方法一在所有指标上均占据绝对优势。其峰值信噪比（PSNR）达到 $27.19 \text{dB}$，分别比方法二和方法三高出 $0.25 \text{dB}$ 和 $1.24 \text{dB}$；结构相似性（SSIM）亦达到最高的 $0.9254$。这种优势并非巧合，而是数学原理的必然体现。PSNR 的计算基础是均方误差（MSE），而方法一采用的最小二乘法的目标函数正是最小化全局误差平方和。因此，在满足高斯白噪声假设的前提下，方法一所求得的 $\hat{p}$ 在定义上即为使 MSE 最小、PSNR 最大的最优解。反观方法二和方法三，它们分别在频域和空域局部寻找最优，虽然物理意义明确，但在最小化全图时域误差这一特定目标上，无法超越方法一的理论上限。
 
-利用三个不同的 $p$ 值重构模糊图像。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/figure1_method_comparison.png}
+\caption{三种方法估计的 $p$ 值及重构质量对比}
+\label{fig:method_comparison}
+\end{figure}
 
-（此处插入 Figure 1：柱状图对比）
+此外，残差分布的结构性特征进一步佐证了上述推断。通过观察图~\ref{fig:reconstruction_comparison} 中的误差热力图，可以发现方法一的残差图整体呈现深黑色且分布均匀，无明显的纹理结构。这种``白化残差''现象表明模型已经成功提取了数据中所有的确定性结构信息，剩余的仅仅是无法被模型解释的随机噪声，标志着建模的成功。相反，方法三的残差图中能观察到清晰的建筑物轮廓等结构性纹理。这种``结构性残差''揭示了欠拟合现象：由于方法三估计的 $p$ 值偏小，重构出的模糊拖尾长度不足，导致真实图像中那些未被重构出来的长拖尾部分残留了下来，形成了与原图边缘一致的误差轮廓。这直观地证明了 $p=0.9678$ 偏离了真实值，未能完全复现系统的物理过程。
 
-（此处插入 Figure 5：重构误差残差图对比）
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/figure5_reconstruction_comparison.png}
+\caption{三种方法重构图像及误差残差图对比}
+\label{fig:reconstruction_comparison}
+\end{figure}
 
-{\heiti 综合性能雷达图分析}：
+最后，结合图~\ref{fig:radar_chart} 的雷达图，从工程维度评估算法的稳定性与效率。在稳定性方面，方法一利用全图约 26 万个像素点构建超定方程组，得益于大数定律，随机噪声被有效抵消，其逐行估计的变异系数趋近于 $0.00\%$，表现出极强的鲁棒性。而方法三仅依赖稀疏的强边缘信息，受局部纹理噪声干扰严重，变异系数高达 $8.04\%$。在计算效率方面，方法一基于矩阵运算和闭式解，计算复杂度仅为 $O(N)$ 且无需迭代，平均耗时仅 $0.0325$ 秒，显著优于涉及 FFT 变换的方法二（$0.1851$ 秒）和涉及复杂边缘检测逻辑的方法三（$0.3047$ 秒）。
 
-（此处插入 Figure 6：雷达图）
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{images/figure6_radar_chart.png}
+\caption{三种方法综合性能雷达图}
+\label{fig:radar_chart}
+\end{figure}
 
-分析各方案优劣（如：方案一综合最优，方案二频域拟合好但慢，方案三不稳定）。
-
-{\heiti 结论}：最终选定 {\heiti 方案一} 的结果（例如 $p=0.98$）作为后续任务的参数。
+综上所述，方案一（基于时域差分方程的全局最小二乘法）不仅在理论上保证了均方误差最小化，在实验中展现了最高的重构信噪比和结构相似性，更在工程上具备了最优的计算效率和抗噪稳定性。因此，本研究最终确定模糊系统的参数为 $p = 0.9800$，该参数将被作为核心基准，用于后续第二阶段的逆系统设计与图像去模糊任务。
 
 \section{任务二：图像去模糊逆系统设计}
 
