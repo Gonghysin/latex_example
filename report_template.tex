@@ -100,21 +100,6 @@
 \renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
 
-% 目录间距设置
-\setlength{\cftbeforesecskip}{6pt}
-\setlength{\cftbeforesubsecskip}{3pt}
-\setlength{\cftbeforesubsubsecskip}{3pt}
-
-% 目录缩进设置（从左边距开始计算，包括编号在内整体缩进）
-\setlength{\cftsecindent}{0em}        % 一级标题缩进为0（顶格）
-\setlength{\cftsubsecindent}{2em}     % 二级标题整体缩进2字符
-\setlength{\cftsubsubsecindent}{4em}  % 三级标题整体缩进4字符
-
-% 目录编号宽度设置
-\setlength{\cftsecnumwidth}{4.5em}  % 增加宽度以容纳"附录A"等格式
-\setlength{\cftsubsecnumwidth}{2.5em}
-\setlength{\cftsubsubsecnumwidth}{3em}
-
 % 自定义目录命令（与摘要标题格式完全一致：黑体三号居中）
 \makeatletter
 \renewcommand{\tableofcontents}{%
@@ -131,6 +116,24 @@
   \if@restonecol\twocolumn\fi
 }
 \makeatother
+
+% 目录间距设置
+\setlength{\cftbeforesecskip}{6pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+\setlength{\cftbeforesubsubsecskip}{3pt}
+
+% 目录缩进设置（从左边距开始计算，包括编号在内整体缩进）
+\setlength{\cftsecindent}{0em}        % 一级标题缩进为0（顶格）
+\setlength{\cftsubsecindent}{2em}     % 二级标题整体缩进2字符
+\setlength{\cftsubsubsecindent}{4em}  % 三级标题整体缩进4字符
+
+% 目录编号宽度设置
+% 设置为4em以同时容纳正文编号（"1"、"2"）和附录编号（"附录A"）
+\setlength{\cftsecnumwidth}{4em}
+\setlength{\cftsubsecnumwidth}{3em}
+\setlength{\cftsubsubsecnumwidth}{3em}
+
+
 
 \begin{document}
 
@@ -177,7 +180,7 @@
 \newpage
 
 % 第二部分：前置部分（摘要、目录）- 使用罗马数字页码
-\pagenumbering{roman}  % 切换到罗马数字页码（I, II, III...）
+\pagenumbering{Roman}  % 切换到大写罗马数字页码（I, II, III...）
 \setcounter{page}{1}    % 从I开始编号
 
 % 设置页眉页脚（前置部分使用）
@@ -1591,6 +1594,7 @@ $$G(\omega) = \frac{H^*(\omega)}{|H(\omega)|^2 + \frac{S_n(\omega)}{S_x(\omega)}
 % 主标题显示为"附录A"、"附录B"等
 \renewcommand{\appendixname}{附录}
 \renewcommand{\thesection}{\appendixname\Alph{section}}
+
 \titleformat{\section}
     {\newpage\heiti\sanhao\centering}
     {\appendixname\Alph{section}}
