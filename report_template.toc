@@ -1,0 +1,85 @@
+\contentsline {section}{摘要}{I}{Doc-Start}%
+\contentsline {section}{\numberline {1}绪论}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}研究背景与意义}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}问题描述与建模}{1}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}图像退化的数学模型}{1}{subsubsection.1.2.1}%
+\contentsline {subsubsection}{\numberline {1.2.2}任务分解：系统辨识与逆系统设计}{2}{subsubsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.3}本报告的组织结构}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}任务一：模糊系统参数辨识}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}问题分析与设计思路}{4}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}已知条件与系统辨识模型}{4}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}核心难点分析}{4}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.3}总体设计策略：多维交叉验证}{5}{subsubsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.2}方案一：基于时域差分方程的全局最小二乘法}{6}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}原理推导}{6}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}程序设计思路}{7}{subsubsection.2.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.3}运行结果与性能评估}{9}{subsubsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.3}方案二：基于频域响应的非线性拟合}{10}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}原理推导}{10}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}程序设计思路}{11}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}运行结果与性能评估}{13}{subsubsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.4}方案三：基于空域边缘阶跃响应分析}{14}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}原理推导}{14}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}程序设计思路}{14}{subsubsection.2.4.2}%
+\contentsline {subsubsection}{\numberline {2.4.3}运行结果与性能评估}{16}{subsubsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.5}综合评估与最优参数确定}{18}{subsection.2.5}%
+\contentsline {subsubsection}{\numberline {2.5.1}评估指标体系的数学定义}{18}{subsubsection.2.5.1}%
+\contentsline {subsubsection}{\numberline {2.5.2}参数一致性与偏差归因分析}{19}{subsubsection.2.5.2}%
+\contentsline {subsubsection}{\numberline {2.5.3}定量指标分析与数学必然性}{20}{subsubsection.2.5.3}%
+\contentsline {subsubsection}{\numberline {2.5.4}残差分布的结构性特征分析}{20}{subsubsection.2.5.4}%
+\contentsline {subsubsection}{\numberline {2.5.5}工程维度的稳定性与效率评估}{21}{subsubsection.2.5.5}%
+\contentsline {subsubsection}{\numberline {2.5.6}最优方案的确定与结论}{22}{subsubsection.2.5.6}%
+\contentsline {section}{\numberline {3}任务二：图像去模糊逆系统设计与性能评估}{22}{section.3}%
+\contentsline {subsection}{\numberline {3.1}逆系统设计的理论框架与演进}{23}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}理论起点：理想逆滤波器 (Ideal Inverse Filter)}{23}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}理论进阶：维纳滤波器 (Wiener Filter)}{24}{subsubsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.2}算法实现与参数优化策略}{26}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}方法一：理想逆滤波器的时域实现}{26}{subsubsection.3.2.1}%
+\contentsline {paragraph}{\numberline {3.2.1.1}数学原理推导}{26}{paragraph.3.2.1.1}%
+\contentsline {paragraph}{\numberline {3.2.1.2}编程实现思路}{27}{paragraph.3.2.1.2}%
+\contentsline {subsubsection}{\numberline {3.2.2}方法二：维纳滤波器的频域实现与 $K$ 值优化}{27}{subsubsection.3.2.2}%
+\contentsline {paragraph}{\numberline {3.2.2.1}数学原理推导}{27}{paragraph.3.2.2.1}%
+\contentsline {paragraph}{\numberline {3.2.2.2}参数优化策略}{29}{paragraph.3.2.2.2}%
+\contentsline {paragraph}{\numberline {3.2.2.3}编程实现思路}{30}{paragraph.3.2.2.3}%
+\contentsline {subsection}{\numberline {3.3}实验结果与多维性能分析}{31}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}理想无噪条件下的极限性能验证}{31}{subsubsection.3.3.1}%
+\contentsline {paragraph}{\numberline {3.3.1.1}视觉质量与细节复原}{31}{paragraph.3.3.1.1}%
+\contentsline {paragraph}{\numberline {3.3.1.2}边缘强度定量分析}{32}{paragraph.3.3.1.2}%
+\contentsline {paragraph}{\numberline {3.3.1.3}空间分布层面的误差分析}{33}{paragraph.3.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.3.2}抗噪鲁棒性压力测试}{34}{subsubsection.3.3.2}%
+\contentsline {paragraph}{\numberline {3.3.2.1}视觉效果与性能退化分析}{34}{paragraph.3.3.2.1}%
+\contentsline {paragraph}{\numberline {3.3.2.2}性能曲线分析}{35}{paragraph.3.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}参数敏感性与 $K$ 值演变分析}{36}{subsubsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.4}综合评估与方案选型}{36}{subsection.3.4}%
+\contentsline {section}{\numberline {4}总结与展望}{38}{section.4}%
+\contentsline {subsection}{\numberline {4.1}研究工作总结}{39}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}核心结论与理论贡献}{39}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}研究局限与未来展望}{40}{subsection.4.3}%
+\contentsline {section}{\numberline {5}人机协作的研究方法论}{41}{section.5}%
+\contentsline {subsection}{\numberline {5.1}研究方案的协同制定}{42}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}代码实现的迭代优化}{42}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}论文撰写的智能辅助}{43}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}人机协作模式的反思与启示}{44}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}问题建模与基本结论}{45}{subsubsection.5.4.1}%
+\contentsline {subsubsection}{\numberline {5.4.2}任务1：用样本对估计 $p$ 的多种方法}{45}{subsubsection.5.4.2}%
+\contentsline {subsubsection}{\numberline {5.4.3}任务2：去模糊系统设计与多种实现}{46}{subsubsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.5}详细方案讨论}{46}{subsection.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.1}第一部分：系统辨识（计算 $p$ 值）}{47}{subsubsection.5.5.1}%
+\contentsline {subsubsection}{\numberline {5.5.2}第二部分：图像去模糊（任务2的三种实现方案）}{47}{subsubsection.5.5.2}%
+\contentsline {subsubsection}{\numberline {5.5.3}第三部分：验证实验与评估指标}{48}{subsubsection.5.5.3}%
+\contentsline {subsubsection}{\numberline {5.5.4}第四部分：方案总结与作业撰写建议}{49}{subsubsection.5.5.4}%
+\contentsline {section}{参考文献}{50}{Item.11}%
+\contentsline {section}{\numberline {附录A}人机协作对话记录（关键摘要）}{51}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}初始方案讨论}{52}{subsection.A.1}%
+\contentsline {subsubsection}{\numberline {A.1.1}问题建模与基本结论}{52}{subsubsection.A.1.1}%
+\contentsline {subsubsection}{\numberline {A.1.2}任务1：用样本对估计 $p$ 的多种方法}{53}{subsubsection.A.1.2}%
+\contentsline {subsubsection}{\numberline {A.1.3}任务2：去模糊系统设计与多种实现}{53}{subsubsection.A.1.3}%
+\contentsline {subsection}{\numberline {A.2}详细方案讨论}{54}{subsection.A.2}%
+\contentsline {subsubsection}{\numberline {A.2.1}第一部分：系统辨识（计算 $p$ 值）}{54}{subsubsection.A.2.1}%
+\contentsline {subsubsection}{\numberline {A.2.2}第二部分：图像去模糊（任务2的三种实现方案）}{55}{subsubsection.A.2.2}%
+\contentsline {subsubsection}{\numberline {A.2.3}第三部分：验证实验与评估指标}{56}{subsubsection.A.2.3}%
+\contentsline {subsubsection}{\numberline {A.2.4}第四部分：方案总结与作业撰写建议}{57}{subsubsection.A.2.4}%
+\contentsline {section}{\numberline {附录B}详细对话记录文件说明}{57}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}文档一：人机论文写作协作记录}{58}{subsection.B.1}%
+\contentsline {subsection}{\numberline {B.2}文档二：人机代码协作记录}{58}{subsection.B.2}%
+\contentsline {subsection}{\numberline {B.3}文档使用说明}{59}{subsection.B.3}%

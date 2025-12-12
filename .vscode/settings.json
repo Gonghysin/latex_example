@@ -1,0 +1,9 @@
+{
+    "latex-workshop.formatting.latex": "latexindent",
+    "latex-workshop.formatting.latexindent.path": "latexindent",
+    "latex-workshop.formatting.latexindent.args": [
+        "-c",
+        "%TMPDIR%",
+        "%DOC%"
+    ]
+}

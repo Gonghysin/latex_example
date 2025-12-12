@@ -1,0 +1,53 @@
+\begin{thebibliography}{10}
+
+\bibitem{gonzalez2008digital}
+Rafael~C Gonzalez and Richard~E Woods.
+\newblock {\em Digital image processing}.
+\newblock Pearson Education, 3rd edition, 2008.
+
+\bibitem{lucy1974iterative}
+Leon~B Lucy.
+\newblock An iterative technique for the rectification of observed distributions.
+\newblock {\em The Astronomical Journal}, 79(6):745--754, 1974.
+
+\bibitem{sara2019image}
+U~Sara, M~Akter, and M~S Uddin.
+\newblock Image quality assessment through fsim, ssim, mse and psnr—a comparative study.
+\newblock {\em Journal of Computer Communications}, 7(3):18--31, 2019.
+
+\bibitem{kumar2024comparative}
+A~Kumar and R~Singh.
+\newblock Comparative analysis of image quality assessment metrics: Mse, psnr, ssim and fsim.
+\newblock {\em International Journal of Scientific Research}, 13(3):120--130, 2024.
+
+\bibitem{wiener1949extrapolation}
+Norbert Wiener.
+\newblock {\em Extrapolation, interpolation, and smoothing of stationary time series}.
+\newblock MIT Press, 1949.
+
+\bibitem{kundur1996blind}
+Deepa Kundur and Dimitrios Hatzinakos.
+\newblock Blind image deconvolution.
+\newblock {\em IEEE Signal Processing Magazine}, 13(3):43--64, 1996.
+
+\bibitem{sun2014learning}
+Jian Sun, Wenfei Cao, Zongben Xu, and Jean Ponce.
+\newblock Learning to deblur.
+\newblock In {\em Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition}, pages 1--8, 2014.
+
+\bibitem{zhang2019neural}
+Kai Zhang, Wangmeng Zuo, Shuhang Gu, and Lei Zhang.
+\newblock Neural blind deconvolution using deep priors.
+\newblock In {\em International Conference on Computer Vision}, pages 3--12, 2019.
+
+\bibitem{chang2018learning}
+Dong Chang, Bin Yu, and Yong Zhang.
+\newblock Learning deep gradient descent optimization for image deconvolution.
+\newblock In {\em IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 4861--4869, 2018.
+
+\bibitem{iqbal2019highspeed}
+M~Z Iqbal, A~Ghafoor, and A~M Siddiqui.
+\newblock High-speed motion image deblurring using referenceless image quality assessment.
+\newblock {\em Electronics Letters}, 55(2):90--92, 2019.
+
+\end{thebibliography}
